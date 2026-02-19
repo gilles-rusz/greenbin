@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: greenbin
+      MYSQL_USER: greenbin
+      MYSQL_PASSWORD: greenbin
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+      # ton script SQL est déjà dans backend/database/greenbin.sql
+      - ./backend/database/greenbin.sql:/docker-entrypoint-initdb.d/01-greenbin.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: greenbin
+      DB_PORT: 3306
+      JWT_SECRET: change_me_in_prod
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      # IMPORTANT : si tu veux que le front parle au backend depuis le navigateur
+      # en local compose, tu vises http://localhost:3000
+      - VITE_API_URL=http://localhost:3000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  dbdata:
