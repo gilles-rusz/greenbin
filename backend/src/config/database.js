@@ -14,6 +14,11 @@ if (isRender) {
   const dbPath = path.join(dataDir, "greenbin.sqlite");
   const sqlite = new Database(dbPath);
 
+  const initSql = require("./initSqlite");
+  sqlite.exec(initSql);
+  console.log("SQLite tables initialized");
+
+
   // Petite compat: on expose query(sql, params) comme mysql2
   const db = {
     query: (sql, params = [], cb) => {
@@ -43,7 +48,7 @@ if (isRender) {
     },
   };
 
-  console.log("✅ SQLite DB ready:", dbPath);
+  console.log("SQLite DB ready:", dbPath);
   module.exports = db;
   return;
 }
@@ -61,10 +66,10 @@ const db = mysql.createConnection({
 
 db.connect((err) => {
   if (err) {
-    console.error("❌ Erreur de connexion MySQL :", err);
+    console.error("Erreur de connexion MySQL :", err);
     return;
   }
-  console.log("✅ Connecté à la base MySQL");
+  console.log("Connecté à la base MySQL");
 });
 
 module.exports = db;
